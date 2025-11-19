@@ -1,0 +1,89 @@
+CREATE TABLE PokemonEntity (
+    id INTEGER PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    imageUrl TEXT NOT NULL,
+    height INTEGER NOT NULL,
+    weight INTEGER NOT NULL,
+    baseExperience INTEGER NOT NULL,
+    cachedAt INTEGER NOT NULL
+);
+
+CREATE TABLE PokemonType (
+    pokemonId INTEGER NOT NULL,
+    type TEXT NOT NULL,
+    FOREIGN KEY (pokemonId) REFERENCES PokemonEntity(id) ON DELETE CASCADE,
+    PRIMARY KEY (pokemonId, type)
+);
+
+CREATE TABLE PokemonStat (
+    pokemonId INTEGER NOT NULL,
+    label TEXT NOT NULL,
+    value INTEGER NOT NULL,
+    FOREIGN KEY (pokemonId) REFERENCES PokemonEntity(id) ON DELETE CASCADE,
+    PRIMARY KEY (pokemonId, label)
+);
+
+CREATE TABLE PokemonAbility (
+    pokemonId INTEGER NOT NULL,
+    ability TEXT NOT NULL,
+    FOREIGN KEY (pokemonId) REFERENCES PokemonEntity(id) ON DELETE CASCADE,
+    PRIMARY KEY (pokemonId, ability)
+);
+
+-- Queries for Pokemon
+insertPokemon:
+INSERT OR REPLACE INTO PokemonEntity (id, name, imageUrl, height, weight, baseExperience, cachedAt)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+insertType:
+INSERT OR REPLACE INTO PokemonType (pokemonId, type)
+VALUES (?, ?);
+
+insertStat:
+INSERT OR REPLACE INTO PokemonStat (pokemonId, label, value)
+VALUES (?, ?, ?);
+
+insertAbility:
+INSERT OR REPLACE INTO PokemonAbility (pokemonId, ability)
+VALUES (?, ?);
+
+getAllPokemon:
+SELECT * FROM PokemonEntity
+ORDER BY id ASC;
+
+getPokemonById:
+SELECT * FROM PokemonEntity
+WHERE id = ?;
+
+getTypesByPokemonId:
+SELECT type FROM PokemonType
+WHERE pokemonId = ?;
+
+getStatsByPokemonId:
+SELECT label, value FROM PokemonStat
+WHERE pokemonId = ?;
+
+getAbilitiesByPokemonId:
+SELECT ability FROM PokemonAbility
+WHERE pokemonId = ?;
+
+deleteAllPokemon:
+DELETE FROM PokemonEntity;
+
+deleteTypesByPokemonId:
+DELETE FROM PokemonType
+WHERE pokemonId = ?;
+
+deleteStatsByPokemonId:
+DELETE FROM PokemonStat
+WHERE pokemonId = ?;
+
+deleteAbilitiesByPokemonId:
+DELETE FROM PokemonAbility
+WHERE pokemonId = ?;
+
+getCacheTimestamp:
+SELECT cachedAt FROM PokemonEntity ORDER BY cachedAt DESC LIMIT 1;
+
+getPokemonCount:
+SELECT COUNT(*) FROM PokemonEntity;
